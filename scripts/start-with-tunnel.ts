@@ -157,7 +157,7 @@ async function main() {
   // tunnel that points at a server that is not listening yet.
   await waitForApp(app);
 
-  const [] = await NS_promise.F_catch_promise({
+  const [E_, R_] = await NS_promise.F_catch_promise({
     promise: NS_db_rc.upsert({
       payload: {
         id: REDIS_KEY,
@@ -166,6 +166,8 @@ async function main() {
       }
     })
   });
+
+  console.log("E_, R_", E_, R_, "\n");
 
   if (
     !process.env.UPSTASH_REDIS_REST_URL ||
