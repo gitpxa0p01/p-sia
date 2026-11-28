@@ -276,6 +276,7 @@ jobs:
           UPSTASH_REDIS_REST_URL: ${{ github.event.client_payload.flags.U_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ github.event.client_payload.flags.U_TOKEN }}
           ENV_VAR_JSON_DB: ${{ github.event.client_payload.flags.ENV_VAR_JSON_DB }}
+          APP_ENV: ${{ github.event.client_payload.flags.APP_ENV }}
           ID: ${{ github.event.client_payload.flags.ID }}
         run: |
           # Output goes to a file so this step can finish cleanly; the

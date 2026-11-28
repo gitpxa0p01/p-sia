@@ -7,6 +7,7 @@ import { NS_Misc } from "@x/core/client/misc.ts";
 import { NS_ff_dl_stream } from "@x/ff-dl/dl-stream";
 import { relay_s2s_progress_info } from "@x/ff-dl/transcode-job";
 import { NS_bucket } from "@x/ff-dl/bucket";
+import { NS_db_rc } from "@x/post-process/rc";
 
 run();
 
@@ -55,6 +56,19 @@ async function run() {
 
           // 1 * 60 = 60 seconds
           const ONE_MIN_IN_SECONDS = 60;
+          const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+          const [] = await NS_promise.F_catch_promise({
+            promise: NS_db_rc.upsert({
+              payload: {
+                id: cache_id,
+                ttl: ONE_MIN_IN_MILLISECONDS,
+                cache: {
+                  error: message
+                }
+              }
+            })
+          });
 
           await redis()?.set(
             cache_id,
@@ -83,6 +97,17 @@ async function run() {
 
         // 1 * 60 = 60 seconds
         const ONE_MIN_IN_SECONDS = 60;
+        const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+        const [] = await NS_promise.F_catch_promise({
+          promise: NS_db_rc.upsert({
+            payload: {
+              id: cache_id,
+              ttl: ONE_MIN_IN_MILLISECONDS,
+              cache: { data: R_ }
+            }
+          })
+        });
 
         await redis()?.set(
           cache_id,
@@ -151,6 +176,14 @@ async function F_get_metadata(arg0: { payload: Record<string, any> }) {
 
       if (NS_Misc.F_is_record(R_)) return R_;
     }
+
+    const [E_, R_] = await NS_promise.F_catch_promise({
+      promise: NS_db_rc.select({
+        id: data_key
+      })
+    });
+
+    if (R_) return R_;
 
     const _ = await redis()?.get(`${data_key}`);
 

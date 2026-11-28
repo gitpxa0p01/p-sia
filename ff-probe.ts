@@ -7,6 +7,7 @@ import { NS_Misc } from "@x/core/client/misc.ts";
 import { FfmpegV2HandleProcessData } from "@x/ff-dl/probe";
 import { NS_routes_c } from "@x/core/client/route.ts";
 import { NS_bucket } from "@x/ff-dl/bucket";
+import { NS_db_rc } from "@x/post-process/rc";
 
 run();
 
@@ -56,6 +57,19 @@ async function run() {
 
           // 1 * 60 = 60 seconds
           const ONE_MIN_IN_SECONDS = 60;
+          const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+          const [] = await NS_promise.F_catch_promise({
+            promise: NS_db_rc.upsert({
+              payload: {
+                id: cache_id,
+                ttl: ONE_MIN_IN_MILLISECONDS,
+                cache: {
+                  error: message
+                }
+              }
+            })
+          });
 
           await redis()?.set(
             cache_id,
@@ -84,6 +98,17 @@ async function run() {
 
         // 1 * 60 = 60 seconds
         const ONE_MIN_IN_SECONDS = 60;
+        const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+        const [] = await NS_promise.F_catch_promise({
+          promise: NS_db_rc.upsert({
+            payload: {
+              id: cache_id,
+              ttl: ONE_MIN_IN_MILLISECONDS,
+              cache: { data: R_ }
+            }
+          })
+        });
 
         await redis()?.set(
           cache_id,

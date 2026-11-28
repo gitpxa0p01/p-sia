@@ -1,9 +1,12 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { Redis } from "@upstash/redis";
+import { NS_promise } from "@x/core/client/promise.ts";
+import { NS_db_rc } from "@x/post-process/rc";
 
 const PORT = process.env.PORT || "7860";
 const REDIS_KEY = process.env.TUNNEL_REDIS_KEY || "gh:temp-server:url";
 const REDIS_TTL_SECONDS = Number(process.env.TUNNEL_REDIS_TTL || 60 * 70); // ~70 min
+const REDIS_TTL_MILLISECONDS = REDIS_TTL_SECONDS * 1000;
 
 // (?!api\.) so cloudflared's own API endpoint (https://api.trycloudflare.com,
 // which shows up in its error logs) is never mistaken for the tunnel URL.
@@ -108,20 +111,6 @@ async function shutdown(code = 0) {
 }
 
 async function main() {
-  if (
-    !process.env.UPSTASH_REDIS_REST_URL ||
-    !process.env.UPSTASH_REDIS_REST_TOKEN
-  ) {
-    throw new Error(
-      "Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN"
-    );
-  }
-
-  redis = new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN
-  });
-
   process.on("SIGINT", () => void shutdown(0));
   process.on("SIGTERM", () => void shutdown(0));
 
@@ -167,6 +156,30 @@ async function main() {
   // Only publish the URL once the app answers, so nobody gets a 502 from a
   // tunnel that points at a server that is not listening yet.
   await waitForApp(app);
+
+  const [] = await NS_promise.F_catch_promise({
+    promise: NS_db_rc.upsert({
+      payload: {
+        id: REDIS_KEY,
+        ttl: REDIS_TTL_MILLISECONDS,
+        cache: publicUrl
+      }
+    })
+  });
+
+  if (
+    !process.env.UPSTASH_REDIS_REST_URL ||
+    !process.env.UPSTASH_REDIS_REST_TOKEN
+  ) {
+    throw new Error(
+      "Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN"
+    );
+  }
+
+  redis = new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN
+  });
 
   await redis.set(REDIS_KEY, publicUrl, { ex: REDIS_TTL_SECONDS });
   console.log(

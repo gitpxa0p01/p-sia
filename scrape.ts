@@ -9,6 +9,7 @@ import { FfmpegV2HandleProcessData } from "@x/ff-dl/probe";
 import { NS_scrape_post_processing_helper } from "@x/post-process/helper";
 import { Elysia, t, type Context } from "elysia";
 import { NS_general_crawl } from "@x/ppt/validator/general-crawl.ts";
+import { NS_db_rc } from "@x/post-process/rc";
 
 run();
 
@@ -59,6 +60,19 @@ async function run() {
 
           // 1 * 60 = 60 seconds
           const ONE_MIN_IN_SECONDS = 60;
+          const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+          const [] = await NS_promise.F_catch_promise({
+            promise: NS_db_rc.upsert({
+              payload: {
+                id: cache_id,
+                ttl: ONE_MIN_IN_MILLISECONDS,
+                cache: {
+                  error: message
+                }
+              }
+            })
+          });
 
           await redis()?.set(
             cache_id,
@@ -86,6 +100,17 @@ async function run() {
 
         // 1 * 60 = 60 seconds
         const ONE_MIN_IN_SECONDS = 60;
+        const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
+
+        const [] = await NS_promise.F_catch_promise({
+          promise: NS_db_rc.upsert({
+            payload: {
+              id: cache_id,
+              ttl: ONE_MIN_IN_MILLISECONDS,
+              cache: { data: R_?.data || R_ }
+            }
+          })
+        });
 
         await redis()?.set(
           cache_id,
