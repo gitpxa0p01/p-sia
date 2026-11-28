@@ -283,7 +283,7 @@ jobs:
           # "Keep job alive" step streams it afterwards.
           # scripts/start-with-tunnel.ts
           # scripts/tunnel/run.mjs
-          nohup bun scripts/tunnel/run.mjs > server.log 2>&1 &
+          nohup bun scripts/start-with-tunnel.ts > server.log 2>&1 &
           echo $! > server.pid
 
           for i in $(seq 1 120); do

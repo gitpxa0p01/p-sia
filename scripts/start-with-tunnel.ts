@@ -1,12 +1,10 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { Redis } from "@upstash/redis";
-import { NS_promise } from "@x/core/client/promise.ts";
-import { NS_db_rc } from "@x/post-process/rc";
 
 const PORT = process.env.PORT || "7860";
-const REDIS_KEY = process.env.TUNNEL_REDIS_KEY || "gh:temp-server:url";
-const REDIS_TTL_SECONDS = Number(process.env.TUNNEL_REDIS_TTL || 60 * 70); // ~70 min
-const REDIS_TTL_MILLISECONDS = REDIS_TTL_SECONDS * 1000;
+const TUNNEL_KEY = process.env.TUNNEL_KEY || "gh:temp-server:url";
+const TTL_SECONDS = Number(process.env.TUNNEL_TTL || 60 * 70); // ~70 min
+const TTL_MILLISECONDS = TTL_SECONDS * 1000;
 
 // (?!api\.) so cloudflared's own API endpoint (https://api.trycloudflare.com,
 // which shows up in its error logs) is never mistaken for the tunnel URL.
@@ -101,7 +99,7 @@ async function shutdown(code = 0) {
   if (redis) {
     try {
       await Promise.race([
-        redis.del(REDIS_KEY),
+        redis.del(TUNNEL_KEY),
         new Promise((r) => setTimeout(r, 3_000))
       ]);
     } catch {}
@@ -144,7 +142,10 @@ async function main() {
       IS_GH: "1",
       PORT,
       PUBLIC_TUNNEL_URL: publicUrl,
-      PUBLIC_URL: publicUrl
+      PUBLIC_URL: publicUrl,
+      TUNNEL_KEY,
+      ...(TTL_SECONDS ? { TTL_SECONDS: `${TTL_SECONDS}` } : {}),
+      ...(TTL_MILLISECONDS ? { TTL_MILLISECONDS: `${TTL_MILLISECONDS}` } : {})
     }
   });
 
@@ -156,18 +157,6 @@ async function main() {
   // Only publish the URL once the app answers, so nobody gets a 502 from a
   // tunnel that points at a server that is not listening yet.
   await waitForApp(app);
-
-  const [E_, R_] = await NS_promise.F_catch_promise({
-    promise: NS_db_rc.upsert({
-      payload: {
-        id: REDIS_KEY,
-        ttl: REDIS_TTL_MILLISECONDS,
-        cache: publicUrl
-      }
-    })
-  });
-
-  console.log("E_, R_", E_, R_, "\n");
 
   if (
     !process.env.UPSTASH_REDIS_REST_URL ||
@@ -183,10 +172,8 @@ async function main() {
     token: process.env.UPSTASH_REDIS_REST_TOKEN
   });
 
-  await redis.set(REDIS_KEY, publicUrl, { ex: REDIS_TTL_SECONDS });
-  console.log(
-    `Saved URL to Redis key "${REDIS_KEY}" (TTL ${REDIS_TTL_SECONDS}s)`
-  );
+  await redis.set(TUNNEL_KEY, publicUrl, { ex: TTL_SECONDS });
+  console.log(`Saved URL to Redis key "${TUNNEL_KEY}" (TTL ${TTL_SECONDS}s)`);
 
   // The workflow waits for this exact line.
   console.log("SERVER READY");

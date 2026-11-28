@@ -12,12 +12,34 @@ import { XGenericRouter_elysia } from "@x/ppt/routes/generic.ts";
 import { ScrapePlaybackRouter_elysia } from "@x/post-process/routes/scrape-playback.ts";
 import { scrape_sub_router } from "./scrape";
 import { NS_bucket } from "@x/ff-dl/bucket";
+import { NS_promise } from "@x/core/client/promise.ts";
+import { NS_db_rc } from "@x/post-process/rc";
 
 const PORT = process.env.PORT || 7860;
 
 await NS_runtime.set_env_var_db();
 
 await NS_bucket.setup_hf_bucket();
+
+await (async () => {
+  const publicUrl = process.env.publicUrl;
+  const TTL_MILLISECONDS = process.env.TTL_MILLISECONDS;
+  const TUNNEL_KEY = process.env.TUNNEL_KEY;
+
+  if (!publicUrl || !TTL_MILLISECONDS || !TUNNEL_KEY) return;
+
+  const [E_, R_] = await NS_promise.F_catch_promise({
+    promise: NS_db_rc.upsert({
+      payload: {
+        id: TUNNEL_KEY,
+        ttl: Number(TTL_MILLISECONDS),
+        cache: publicUrl
+      }
+    })
+  });
+
+  console.log("E_, R_", E_, R_, "\n");
+})();
 
 const app = new Elysia()
 
