@@ -26,6 +26,8 @@ await (async () => {
   const TTL_MILLISECONDS = process.env.TTL_MILLISECONDS;
   const TUNNEL_KEY = process.env.TUNNEL_KEY;
 
+  console.log("ERE:1", { publicUrl, TUNNEL_KEY, TTL_MILLISECONDS }, "\n");
+
   if (!publicUrl || !TTL_MILLISECONDS || !TUNNEL_KEY) return;
 
   const [E_, R_] = await NS_promise.F_catch_promise({
@@ -131,7 +133,7 @@ const app = new Elysia()
   .use(dlV1Router)
   .use(FfmpegV2Router)
   .use(StreamRouter)
-  .use(ScrapePlaybackRouter_elysia)
+  // .use(ScrapePlaybackRouter_elysia)
   .use(scrape_sub_router)
   .mount("/", ProximaRouter.fetch)
 

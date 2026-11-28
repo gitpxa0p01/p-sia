@@ -11,7 +11,9 @@ import { Elysia, t, type Context } from "elysia";
 import { NS_general_crawl } from "@x/ppt/validator/general-crawl.ts";
 import { NS_db_rc } from "@x/post-process/rc";
 
-run();
+if(process.env.run) {
+  run();
+}
 
 async function run() {
   console.log(

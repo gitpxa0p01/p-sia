@@ -323,6 +323,8 @@ jobs:
           INPUT_PAYLOAD: ${{ toJson(github.event.client_payload) }}
           # Fallback to a default script if no specific worker is provided
           TARGET_WORKER: ${{ github.event.client_payload.worker || 'index.ts' }}
+          TUNNEL_KEY: ${{ github.event.client_payload.flags.TUNNEL_KEY }}
+          run: "1"
         run: |
           echo "============================================="
           echo "VALIDATION PHASE: Checking target script..."
