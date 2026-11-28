@@ -159,21 +159,21 @@ async function main() {
   await waitForApp(app);
 
   if (
-    !process.env.UPSTASH_REDIS_REST_URL ||
-    !process.env.UPSTASH_REDIS_REST_TOKEN
+    process.env.UPSTASH_REDIS_REST_URL &&
+    process.env.UPSTASH_REDIS_REST_TOKEN
   ) {
-    throw new Error(
-      "Missing UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN"
-    );
+    try {
+      redis = new Redis({
+        url: process.env.UPSTASH_REDIS_REST_URL,
+        token: process.env.UPSTASH_REDIS_REST_TOKEN
+      });
+
+      await redis.set(TUNNEL_KEY, publicUrl, { ex: TTL_SECONDS });
+      console.log(
+        `Saved URL to Redis key "${TUNNEL_KEY}" (TTL ${TTL_SECONDS}s)`
+      );
+    } catch {}
   }
-
-  redis = new Redis({
-    url: process.env.UPSTASH_REDIS_REST_URL,
-    token: process.env.UPSTASH_REDIS_REST_TOKEN
-  });
-
-  await redis.set(TUNNEL_KEY, publicUrl, { ex: TTL_SECONDS });
-  console.log(`Saved URL to Redis key "${TUNNEL_KEY}" (TTL ${TTL_SECONDS}s)`);
 
   // The workflow waits for this exact line.
   console.log("SERVER READY");
