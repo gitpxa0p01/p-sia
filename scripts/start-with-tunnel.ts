@@ -150,7 +150,7 @@ async function main() {
   });
 
   app.on("exit", (code) => {
-    console.log("Elysia app exited");
+    console.error("Elysia app exited");
     void shutdown(code ?? 0);
   });
 
