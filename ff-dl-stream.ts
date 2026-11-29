@@ -183,7 +183,7 @@ async function F_get_metadata(arg0: { payload: Record<string, any> }) {
       })
     });
 
-    if (R_) return R_;
+    if (R_?.cache) return R_.cache;
 
     const _ = await redis()?.get(`${data_key}`);
 
