@@ -22,20 +22,24 @@ await NS_runtime.set_env_var_db();
 await NS_bucket.setup_hf_bucket();
 
 await (async () => {
-  const publicUrl = process.env.publicUrl;
+  const PUBLIC_TUNNEL_URL = process.env.PUBLIC_TUNNEL_URL;
   const TTL_MILLISECONDS = process.env.TTL_MILLISECONDS;
   const TUNNEL_KEY = process.env.TUNNEL_KEY;
 
-  console.log("ERE:1", { publicUrl, TUNNEL_KEY, TTL_MILLISECONDS }, "\n");
+  console.log(
+    "ERE:1",
+    { PUBLIC_TUNNEL_URL, TUNNEL_KEY, TTL_MILLISECONDS },
+    "\n"
+  );
 
-  if (!publicUrl || !TTL_MILLISECONDS || !TUNNEL_KEY) return;
+  if (!PUBLIC_TUNNEL_URL || !TTL_MILLISECONDS || !TUNNEL_KEY) return;
 
   const [E_, R_] = await NS_promise.F_catch_promise({
     promise: NS_db_rc.upsert({
       payload: {
         id: TUNNEL_KEY,
         ttl: Number(TTL_MILLISECONDS),
-        cache: publicUrl
+        cache: PUBLIC_TUNNEL_URL
       }
     })
   });
