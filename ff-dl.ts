@@ -58,7 +58,7 @@ async function run() {
           const ONE_MIN_IN_SECONDS = 60;
           const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
 
-          const [] = await NS_promise.F_catch_promise({
+          const [E_, R_] = await NS_promise.F_catch_promise({
             promise: NS_db_rc.upsert({
               payload: {
                 id: cache_id,
@@ -70,15 +70,17 @@ async function run() {
             })
           });
 
-          await redis()?.set(
-            cache_id,
-            {
-              error: message
-            },
-            {
-              ex: ONE_MIN_IN_SECONDS
-            }
-          );
+          if (E_ || !R_) {
+            await redis()?.set(
+              cache_id,
+              {
+                error: message
+              },
+              {
+                ex: ONE_MIN_IN_SECONDS
+              }
+            );
+          }
         })()
       });
 
@@ -99,7 +101,7 @@ async function run() {
         const ONE_MIN_IN_SECONDS = 60;
         const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
 
-        const [] = await NS_promise.F_catch_promise({
+        const [E__, R__] = await NS_promise.F_catch_promise({
           promise: NS_db_rc.upsert({
             payload: {
               id: cache_id,
@@ -109,13 +111,15 @@ async function run() {
           })
         });
 
-        await redis()?.set(
-          cache_id,
-          { data: R_ },
-          {
-            ex: ONE_MIN_IN_SECONDS
-          }
-        );
+        if (E__ || !R__) {
+          await redis()?.set(
+            cache_id,
+            { data: R_ },
+            {
+              ex: ONE_MIN_IN_SECONDS
+            }
+          );
+        }
       })()
     });
   } catch (error) {
