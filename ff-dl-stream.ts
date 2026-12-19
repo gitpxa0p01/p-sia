@@ -87,7 +87,7 @@ async function run() {
       throw E_;
     }
 
-    console.log("R_", R_);
+    console.log("WORKER:DONE R_", R_);
     console.log(" ");
 
     // store the data in Redis
@@ -202,6 +202,7 @@ async function handle_process(arg0: { payload: Record<string, any> }) {
 
   const data_key = payload.data_key;
   const e_data_key = REQ0.searchParams.get("edk");
+  const ops: any = REQ0.searchParams.get("ops");
 
   const metadata: any = await F_get_metadata({ payload });
 
@@ -233,7 +234,8 @@ async function handle_process(arg0: { payload: Record<string, any> }) {
       e_data_key,
       metadata: metadata as any,
       REQ0,
-      REQ_ORIGIN: REQ0.origin
+      REQ_ORIGIN: REQ0.origin,
+      ops
     })
   });
 

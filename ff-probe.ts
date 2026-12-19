@@ -88,7 +88,7 @@ async function run() {
       throw E_;
     }
 
-    console.log("R_", R_);
+    console.log("WORKER:DONE R_", R_);
     console.log(" ");
 
     // store the data in Redis
