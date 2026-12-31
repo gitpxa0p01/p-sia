@@ -179,6 +179,7 @@ async function get_dbproxy() {
   }
 
   const is_fallback = true;
+  // !workersf.available && workersf.fallback ? true : false;
 
   return {
     workerd: new URL(workerd.available),
