@@ -10,6 +10,7 @@ import { NS_scrape_post_processing_helper } from "@x/post-process/helper";
 import { Elysia, t, type Context } from "elysia";
 import { NS_general_crawl } from "@x/ppt/validator/general-crawl.ts";
 import { NS_db_rc } from "@x/post-process/rc";
+import { NS_date_n_time } from "@x/core/client/dates-n-time.ts";
 
 if (process.env.run) {
   run();
@@ -60,15 +61,14 @@ async function run() {
         promise: (async () => {
           if (!cache_id) return;
 
-          // 1 * 60 = 60 seconds
-          const ONE_MIN_IN_SECONDS = 60;
-          const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
-
           const [E_, R_] = await NS_promise.F_catch_promise({
             promise: NS_db_rc.upsert({
               payload: {
                 id: cache_id,
-                ttl: ONE_MIN_IN_MILLISECONDS,
+                ttl: NS_date_n_time.F_duration_to_milliseconds({
+                  count: 1,
+                  type: "minute"
+                }),
                 cache: {
                   error: message
                 }
@@ -83,7 +83,10 @@ async function run() {
                 error: message
               },
               {
-                ex: ONE_MIN_IN_SECONDS
+                ex: NS_date_n_time.F_duration_to_seconds({
+                  count: 1,
+                  type: "minute"
+                })
               }
             );
           }
@@ -102,15 +105,14 @@ async function run() {
 
         if (!R_) return;
 
-        // 1 * 60 = 60 seconds
-        const ONE_MIN_IN_SECONDS = 60;
-        const ONE_MIN_IN_MILLISECONDS = ONE_MIN_IN_SECONDS * 1000;
-
         const [E__, R__] = await NS_promise.F_catch_promise({
           promise: NS_db_rc.upsert({
             payload: {
               id: cache_id,
-              ttl: ONE_MIN_IN_MILLISECONDS,
+              ttl: NS_date_n_time.F_duration_to_milliseconds({
+                count: 1,
+                type: "minute"
+              }),
               cache: { data: R_?.data || R_ }
             }
           })
@@ -121,7 +123,10 @@ async function run() {
             cache_id,
             { data: R_?.data || R_ },
             {
-              ex: ONE_MIN_IN_SECONDS
+              ex: NS_date_n_time.F_duration_to_seconds({
+                count: 1,
+                type: "minute"
+              })
             }
           );
         }
